@@ -37,6 +37,33 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
  <button class="tab secondary" data-tab="overview" aria-selected="false">Overview</button>
 </nav>
 
+ <section class="panel" id="accountPanel">
+  <h2>05 · Cloud account</h2>
+  <p class="muted">Sync your reports between your devices.</p>
+
+  <label for="cloudEmail">Email</label>
+  <input id="cloudEmail" type="email" placeholder="Your email">
+
+  <label for="cloudPassword">Password</label>
+  <input id="cloudPassword" type="password" placeholder="Your password">
+
+  <div class="actions">
+    <button id="signInBtn">Log in</button>
+    <button class="secondary" id="signUpBtn">Create account</button>
+    <button class="secondary" id="signOutBtn" hidden>Log out</button>
+  </div>
+
+  <div id="cloudTools" hidden>
+    <p id="cloudInfo" class="small"></p>
+    <div class="actions">
+      <button id="syncBtn">Sync now</button>
+      <button class="secondary" id="uploadBtn">Upload local reports</button>
+      <button class="secondary" id="downloadBtn">Download cloud reports</button>
+    </div>
+  </div>
+
+  <p id="cloudMessage" class="small">Not connected.</p>
+</section>
 <section id="today" class="view">
  <div class="grid">
   <div class="stat"><small>Challenge day</small><strong id="dayStat">1/30</strong><div class="small" id="dateLabel"></div></div>
