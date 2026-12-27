@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<meta name="description" content="Personal accountability and 30-day growth tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>MY LIFE OS</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#191b20;--panel2:#22252c;--line:#30343d;--text:#f4f5f7;--muted:#a5aab5;--accent:#d8e2ff;--good:#9dd6b0;--warn:#f0c985}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:760px;margin:auto;padding:18px 16px 42px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.eyebrow{font-size:11px;letter-spacing:.15em;color:var(--muted)}h1{font-size:25px;letter-spacing:.04em;margin:2px 0}h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}.pill{border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:12px;color:var(--good)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}.stat{background:var(--panel2);border-radius:13px;padding:13px}.stat small{display:block;color:var(--muted)}.stat strong{font-size:27px;display:block;font-variant-numeric:tabular-nums}.progress{height:8px;background:#343842;border-radius:20px;overflow:hidden;margin-top:9px}.progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.task{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{width:21px;height:21px;accent-color:#d8e2ff;flex:none}.task.done span{text-decoration:line-through;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin:13px 0 6px}input[type=range]{width:100%;accent-color:#d8e2ff}input[type=text],textarea,select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:11px;color:var(--text);padding:11px;font:inherit}textarea{min-height:76px;resize:vertical}select{min-height:44px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.value{font-weight:700;font-variant-numeric:tabular-nums}.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:var(--panel2);color:var(--text);font:inherit}.chip.active{background:#d8e2ff;color:#11131a;border-color:#d8e2ff}
+button{border:0;border-radius:12px;padding:12px 15px;background:var(--accent);color:#101114;font-weight:700;font-size:14px}button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}button.danger{background:#42272b;color:#ffd9dc}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+textarea:focus,input:focus,select:focus,button:focus{outline:2px solid #9baedb;outline-offset:2px}
+nav{display:flex;gap:8px;overflow:auto;padding:4px 0 12px}nav button{white-space:nowrap}.tab[aria-selected=true]{background:#d8e2ff;color:#101114}
+.view[hidden]{display:none}.history-item{border-top:1px solid var(--line);padding:12px 0}.history-item strong{display:block}.small{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+@media(min-width:600px){main{padding:28px 24px 50px}.panel{padding:19px}.task{padding:13px 0}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+ <div><div class="eyebrow">PERSONAL ACCOUNTABILITY SYSTEM</div><h1>MY LIFE OS</h1><div class="muted">Discipline · Health · Learning · Growth</div></div>
+ <span class="pill">30-DAY CHALLENGE</span>
+</header>
+<nav aria-label="App sections">
+ <button class="tab" data-tab="today" aria-selected="true">Today</button>
+ <button class="tab secondary" data-tab="history" aria-selected="false">History</button>
+ <button class="tab secondary" data-tab="overview" aria-selected="false">Overview</button>
+</nav>
+
+<section id="today" class="view">
+ <div class="grid">
+  <div class="stat"><small>Challenge day</small><strong id="dayStat">1/30</strong><div class="small" id="dateLabel"></div></div>
+  <div class="stat"><small>Today's completion</small><strong id="pctStat">0%</strong><div class="small" id="taskCount">0 of 9 tasks</div></div>
+ </div>
+ <div class="progress"><span id="progressBar"></span></div>
+
+ <section class="panel">
+  <h2>01 · Daily task tracker</h2>
+  <div id="taskList"></div>
+ </section>
+
+ <section class="panel">
+  <h2>02 · Health and habits</h2>
+  <div class="row"><label for="water" style="margin:0">Water intake</label><span class="value" id="waterValue">0 ml</span></div>
+  <input id="water" type="range" min="0" max="3000" step="250" value="0">
+  <div class="row small"><span>0 ml</span><span>Reference target: 2,000 ml</span><span>3,000 ml</span></div>
+  <label for="sleep">Sleep duration</label>
+  <select id="sleep"><option>Less than 5 hours</option><option>5–6 hours</option><option selected>7–8 hours</option><option>More than 8 hours</option></select>
+  <label>Gym status</label>
+  <div class="chips" id="gymChips">
+   <button class="chip active" data-value="Planned">Planned</button><button class="chip" data-value="Completed">Completed</button><button class="chip" data-value="Rest day">Rest day</button><button class="chip" data-value="Missed">Missed</button>
+  </div>
+ </section>
+
+ <section class="panel">
+  <h2>03 · Mental and emotional check-in</h2>
+  <div class="row"><label for="mood" style="margin:0">Mood</label><span class="value" id="moodValue">5/10</span></div>
+  <input id="mood" type="range" min="1" max="10" value="5">
+  <div class="row small"><span>Very low</span><span>Excellent</span></div>
+  <div class="row"><label for="stress" style="margin:0">Stress</label><span class="value" id="stressValue">5/10</span></div>
+  <input id="stress" type="range" min="1" max="10" value="5">
+  <div class="row small"><span>Very calm</span><span>Very stressed</span></div>
+  <label>Urges / digital discipline</label>
+  <div class="chips" id="urgeChips">
+   <button class="chip active" data-value="No">No urges</button><button class="chip" data-value="Yes, resisted">Urge resisted</button><button class="chip" data-value="Yes, gave in">Gave in</button>
+  </div>
+ </section>
+
+ <section class="panel">
+  <h2>04 · Priorities and notes</h2>
+  <label for="priorities">Today's three priorities</label>
+  <textarea id="priorities">1. Gym session
+2. Trading study
+3. Complete daily habits</textarea>
+  <label for="notes">Notes, obstacles and wins</label>
+  <textarea id="notes" placeholder="Be honest. What happened today? What got in your way?"></textarea>
+  <div class="actions">
+   <button id="saveBtn">Save today's report</button>
+   <button class="secondary" id="shareBtn">Share report</button>
+  </div>
+  <div class="small" id="saveStatus" role="status" aria-live="polite" style="margin-top:9px">Your data is saved on this device as you edit.</div>
+ </section>
+</section>
+
+<section id="history" class="view" hidden>
+ <section class="panel">
+  <h2>Daily history</h2>
+  <p class="muted">Saved reports appear here. Data is stored locally on this device.</p>
+  <div id="historyList"></div>
+  <div class="actions"><button class="secondary" id="exportBtn">Export backup (JSON)</button><button class="secondary" id="csvBtn">Export history (CSV)</button></div>
+  <label for="importFile">Restore a backup</label><input id="importFile" type="file" accept="application/json">
+ </section>
+</section>
+
+<section id="overview" class="view" hidden>
+ <section class="panel">
+  <h2>30-day overview</h2>
+  <div class="grid">
+   <div class="stat"><small>Reports saved</small><strong id="reportsStat">0</strong></div>
+   <div class="stat"><small>Average completion</small><strong id="averageStat">0%</strong></div>
+   <div class="stat"><small>Tasks completed</small><strong id="completedStat">0</strong></div>
+   <div class="stat"><small>Learning hours</small><strong>—</strong><div class="small">Add learning-time tracking in a future version</div></div>
+  </div>
+  <h2 style="margin-top:20px">Your operating principles</h2>
+  <ul class="muted">
+   <li>Consistency beats intensity.</li><li>Report honestly, including missed days.</li><li>Make the next action small and specific.</li><li>Review progress weekly; adjust instead of quitting.</li>
+  </ul>
+  <p class="small">This app does not monitor you automatically. It records what you enter.</p>
+ </section>
+</section>
+<footer>MY LIFE OS · Private device-based tracker · No account required</footer>
+</main>
+<script>
+const TASKS=[
+ ['wake','Wake up at 07:00'],['hygiene','Morning hygiene'],['waterTask','Meet water target'],['gymTask','Complete gym / recovery session'],['trading','Trading study session'],['focus','Complete deep-work session'],['discipline','Respect phone and pornography boundaries'],['emotion','Complete emotional check-in'],['review','Evening review and prepare for tomorrow']
+];
+const KEY='my-life-os-v1';
+const todayKey=()=>new Date().toLocaleDateString('en-CA');
+const blank=()=>({date:todayKey(),done:[],water:0,sleep:'7–8 hours',gym:'Planned',mood:5,stress:5,urge:'No',priorities:'1. Gym session\\n2. Trading study\\n3. Complete daily habits',notes:''});
+let current=loadDay();
+function loadAll(){try{return JSON.parse(localStorage.getItem(KEY))||{days:{},startDate:todayKey()}}catch(e){return {days:{},startDate:todayKey()}}}
+function persistAll(data){localStorage.setItem(KEY,JSON.stringify(data))}
+function loadDay(){let a=loadAll();return a.days[todayKey()]||blank()}
+function saveDay(show=true){current.date=todayKey();let a=loadAll();a.days[todayKey()]=current;if(!a.startDate)a.startDate=todayKey();persistAll(a);renderStats();renderHistory();if(show)document.getElementById('saveStatus').textContent='Saved on this device · '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});}
+function bindValue(id,key,format){let el=document.getElementById(id);el.addEventListener('input',()=>{current[key]=el.type==='range'?Number(el.value):el.value;document.getElementById(id+'Value').textContent=format(current[key]);saveDay(false)});}
+function setChips(id,key){document.querySelectorAll('#'+id+' .chip').forEach(b=>{b.addEventListener('click',()=>{current[key]=b.dataset.value;document.querySelectorAll('#'+id+' .chip').forEach(x=>x.classList.toggle('active',x===b));saveDay(false)})})}
+function renderTasks(){let host=document.getElementById('taskList');host.innerHTML='';TASKS.forEach(([id,label])=>{let row=document.createElement('label');row.className='task'+(current.done.includes(id)?' done':'');row.style.color='var(--text)';let cb=document.createElement('input');cb.type='checkbox';cb.checked=current.done.includes(id);cb.addEventListener('change',()=>{current.done=cb.checked?[...current.done,id]:current.done.filter(x=>x!==id);row.classList.toggle('done',cb.checked);saveDay(false)});let span=document.createElement('span');span.textContent=label;row.append(cb,span);host.append(row)})}
+function renderStats(){let pct=Math.round(current.done.length/TASKS.length*100);document.getElementById('pctStat').textContent=pct+'%';document.getElementById('taskCount').textContent=current.done.length+' of '+TASKS.length+' tasks';document.getElementById('progressBar').style.width=pct+'%';let a=loadAll(),keys=Object.keys(a.days),vals=keys.map(k=>Math.round((a.days[k].done||[]).length/TASKS.length*100));document.getElementById('reportsStat').textContent=keys.length;document.getElementById('averageStat').textContent=vals.length?Math.round(vals.reduce((x,y)=>x+y,0)/vals.length)+'%':'0%';document.getElementById('completedStat').textContent=keys.reduce((n,k)=>n+(a.days[k].done||[]).length,0)}
+function renderHistory(){let a=loadAll(),host=document.getElementById('historyList');host.innerHTML='';let keys=Object.keys(a.days).sort().reverse();if(!keys.length){host.textContent='No reports saved yet.';return}keys.forEach(k=>{let d=a.days[k],pct=Math.round((d.done||[]).length/TASKS.length*100),item=document.createElement('div');item.className='history-item';let strong=document.createElement('strong');strong.textContent=k+' · '+pct+'% complete';let p=document.createElement('div');p.className='small';p.textContent=(d.done||[]).length+'/'+TASKS.length+' tasks · '+(d.water||0)+' ml water · Mood '+(d.mood||'—')+'/10';let btn=document.createElement('button');btn.className='secondary';btn.style.marginTop='8px';btn.textContent='Open this day';btn.addEventListener('click',()=>{current={...blank(),...d};fillForm();document.querySelector('[data-tab="today"]').click()});item.append(strong,p,btn);host.append(item)})}
+function fillForm(){renderTasks();document.getElementById('water').value=current.water;document.getElementById('waterValue').textContent=current.water+' ml';document.getElementById('sleep').value=current.sleep;document.getElementById('mood').value=current.mood;document.getElementById('moodValue').textContent=current.mood+'/10';document.getElementById('stress').value=current.stress;document.getElementById('stressValue').textContent=current.stress+'/10';document.getElementById('priorities').value=current.priorities;document.getElementById('notes').value=current.notes;for(let [id,key] of [['gymChips','gym'],['urgeChips','urge']])document.querySelectorAll('#'+id+' .chip').forEach(b=>b.classList.toggle('active',b.dataset.value===current[key]));renderStats()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>{x.setAttribute('aria-selected',String(x===b));x.classList.toggle('secondary',x!==b)});document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==b.dataset.tab);if(b.dataset.tab==='history')renderHistory();if(b.dataset.tab==='overview')renderStats()}));
+document.getElementById('dateLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+function challengeDay(){let a=loadAll(),start=new Date(a.startDate+'T00:00:00'),now=new Date(todayKey()+'T00:00:00');return Math.min(30,Math.max(1,Math.floor((now-start)/86400000)+1))}
+document.getElementById('dayStat').textContent=challengeDay()+'/30';
+bindValue('water','water',v=>v+' ml');bindValue('mood','mood',v=>v+'/10');bindValue('stress','stress',v=>v+'/10');
+document.getElementById('sleep').addEventListener('change',e=>{current.sleep=e.target.value;saveDay(false)});
+document.getElementById('priorities').addEventListener('input',e=>{current.priorities=e.target.value;saveDay(false)});
+document.getElementById('notes').addEventListener('input',e=>{current.notes=e.target.value;saveDay(false)});
+setChips('gymChips','gym');setChips('urgeChips','urge');
+document.getElementById('saveBtn').addEventListener('click',()=>saveDay(true));
+function reportText(){let pct=Math.round(current.done.length/TASKS.length*100);return `MY LIFE OS — ${todayKey()}\\nCompletion: ${pct}% (${current.done.length}/${TASKS.length})\\nCompleted: ${TASKS.filter(t=>current.done.includes(t[0])).map(t=>t[1]).join(', ')||'None'}\\nWater: ${current.water} ml\\nSleep: ${current.sleep}\\nGym: ${current.gym}\\nMood: ${current.mood}/10 · Stress: ${current.stress}/10\\nUrges: ${current.urge}\\nPriorities: ${current.priorities}\\nNotes: ${current.notes}`}
+document.getElementById('shareBtn').addEventListener('click',async()=>{saveDay(false);let t=reportText();try{if(navigator.share)await navigator.share({title:'My Life OS daily report',text:t});else{await navigator.clipboard.writeText(t);alert('Report copied. Paste it into ChatGPT.')}}catch(e){}});
+document.getElementById('exportBtn').addEventListener('click',()=>download('my-life-os-backup.json',JSON.stringify(loadAll(),null,2),'application/json'));
+document.getElementById('csvBtn').addEventListener('click',()=>{let a=loadAll(),rows=[['date','completion_percent','tasks_done','water_ml','sleep','gym','mood','stress','urges','priorities','notes']];Object.keys(a.days).sort().forEach(k=>{let d=a.days[k];rows.push([k,Math.round((d.done||[]).length/TASKS.length*100),(d.done||[]).length,d.water,d.sleep,d.gym,d.mood,d.stress,d.urge,d.priorities,d.notes])});let csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\\n');download('my-life-os-history.csv',csv,'text/csv')});
+function download(name,content,type){let url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+document.getElementById('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!obj.days)throw Error();persistAll(obj);current=loadDay();fillForm();renderHistory();alert('Backup restored.')}catch(err){alert('That backup file could not be read.')}});
+fillForm();renderHistory();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
